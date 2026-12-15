@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Catering admin — Oat Bros</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="catering-admin.css">
+</head>
+<body class="adm">
+<header class="adm-head">
+  <div class="adm-wrap">
+    <a href="catering.html" class="logo"><img src="/oat-bros-logo.png" alt="Oat Bros"></a>
+    <strong>Catering admin</strong>
+    <nav class="adm-tabs" id="adm-tabs" hidden>
+      <button type="button" data-tab="orders" aria-current="page">Orders</button>
+      <button type="button" data-tab="production">Production</button>
+      <button type="button" data-tab="menu">Menu</button>
+      <button type="button" data-tab="settings">Settings</button>
+    </nav>
+    <button type="button" class="adm-btn" id="adm-logout" hidden>Sign out</button>
+  </div>
+</header>
+
+<main class="adm-wrap adm-main">
+  <section id="adm-login" hidden>
+    <form id="adm-login-form" class="adm-login">
+      <h1>Sign in</h1>
+      <div class="form-field"><label for="adm-pw">Admin password</label><input id="adm-pw" type="password" autocomplete="current-password" required></div>
+      <p class="adm-error" id="adm-login-error" hidden></p>
+      <button class="btn btn-solid" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="tab-orders" hidden>
+    <div class="adm-bar">
+      <label>Store <select id="o-loc"><option value="">All</option></select></label>
+      <label>Status <select id="o-status">
+        <option value="active">Upcoming (not completed)</option><option value="all_paid">All paid</option>
+        <option value="paid">New (paid)</option><option value="confirmed">Confirmed</option><option value="preparing">Preparing</option>
+        <option value="ready">Ready</option><option value="delivered">Delivered</option><option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option><option value="abandoned">Abandoned checkouts</option><option value="payment_failed">Payment failed</option><option value="everything">Everything</option>
+      </select></label>
+      <label>From <input type="date" id="o-from"></label>
+      <label>To <input type="date" id="o-to"></label>
+      <label class="adm-grow">Search <input type="search" id="o-search" placeholder="Ref, name, company, email"></label>
+      <button type="button" class="adm-btn" id="o-refresh">Refresh</button>
+      <a class="adm-btn" id="o-export" href="#">Export CSV</a>
+    </div>
+    <p class="adm-summary" id="o-summary"></p>
+    <div class="adm-table-wrap"><table class="adm-table" id="o-table"></table></div>
+  </section>
+
+  <section id="tab-production" hidden>
+    <div class="adm-bar">
+      <label>Date <input type="date" id="p-date"></label>
+      <label>Store <select id="p-loc"><option value="">All</option></select></label>
+      <button type="button" class="adm-btn" id="p-prev">← Day</button>
+      <button type="button" class="adm-btn" id="p-next">Day →</button>
+      <button type="button" class="adm-btn" onclick="print()">Print</button>
+    </div>
+    <div id="p-body"></div>
+  </section>
+
+  <section id="tab-menu" hidden>
+    <div class="adm-bar">
+      <button type="button" class="adm-btn adm-primary" id="m-save">Save menu</button>
+      <button type="button" class="adm-btn" id="m-add">Add product</button>
+      <button type="button" class="adm-btn" id="m-add-cat">Add category</button>
+      <span class="adm-dirty" id="m-dirty" hidden>Unsaved changes</span>
+    </div>
+    <div id="m-body"></div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <div class="adm-bar">
+      <button type="button" class="adm-btn adm-primary" id="s-save">Save settings</button>
+      <span class="adm-dirty" id="s-dirty" hidden>Unsaved changes</span>
+    </div>
+    <form id="s-form" onsubmit="return false"></form>
+  </section>
+</main>
+
+<dialog class="adm-dialog" id="adm-order"></dialog>
+<dialog class="adm-dialog" id="adm-product"></dialog>
+<div class="adm-toast" id="adm-toast" role="status" hidden></div>
+
+<script src="catering-admin.js" type="module"></script>
+</body>
+</html>

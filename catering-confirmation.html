@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order confirmed — Oat Bros Catering</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0a38ed">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="catering.css">
+<style>
+  .cf { padding: 40px 0 70px; }
+  .cf-grid { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 50px; align-items: start; }
+  .cf h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.05; color: var(--blue); margin: 0 0 14px; letter-spacing: -0.01em; }
+  .cf-ref { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin: 0 0 10px; }
+  .cf-block { border-top: 1px solid var(--ink); padding: 14px 0; font-size: 15px; line-height: 1.45; }
+  .cf-block h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; }
+  .cf-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 20px; }
+  @media (max-width: 900px) { .cf-grid { grid-template-columns: 1fr; gap: 26px; } }
+  @media print { .cf-actions { display: none; } }
+</style>
+</head>
+<body class="catering-page">
+<header class="site-header">
+  <div class="wrap">
+    <a href="index.html" class="logo"><img src="/oat-bros-logo.png" alt="Oat Bros"></a>
+    <nav class="nav">
+      <a href="index.html#about">About</a>
+      <a href="index.html#locations">Locations</a>
+      <a href="shop.html">Shop</a>
+      <a href="catering.html" class="current">Catering</a>
+      <a href="careers.html">Careers</a>
+      <a href="/oat-bros-menu.pdf" target="_blank" rel="noopener">Menu</a>
+    </nav>
+    <div class="header-cta">
+      <a href="catering.html" class="btn btn-solid">Cater My Event</a>
+      <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main class="cf"><div class="wrap" id="cf-root" aria-live="polite">
+  <p class="cf-ref">Confirming your payment…</p>
+  <div class="cb-skel cb-skel-h"></div><div class="cb-skel cb-skel-line"></div><div class="cb-skel cb-skel-line"></div>
+</div></main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a href="index.html" class="logo"><img src="/oat-bros-logo.png" alt="Oat Bros"></a>
+        <p style="margin-top:16px; max-width:260px; color:var(--ink-soft);">Local oats, yummy toppings. Oat bowls in Grey Lynn and Hamilton East.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Visit</h5>
+        <a href="index.html#locations">Grey Lynn, Auckland</a>
+        <a href="index.html#locations">Hamilton East</a>
+      </div>
+      <div class="footer-col">
+        <h5>Oat Bros</h5>
+        <a href="/oat-bros-menu.pdf" target="_blank" rel="noopener">Menu (PDF)</a>
+        <a href="catering.html">Catering</a>
+        <a href="careers.html">Careers</a>
+      </div>
+      <div class="footer-col">
+        <h5>Say Hi</h5>
+        <a href="mailto:hello@oatbros.com">hello@oatbros.com</a>
+        <a href="https://instagram.com/oatbros_" target="_blank" rel="noopener">@oatbros_</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Oat Bros</span>
+      <span>Aotearoa, New Zealand</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (c) => '$' + (c / 100).toFixed(2);
+const fmtDate = (d) => { const [y, m, day] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); };
+const fmtTime = (t) => { const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
+const root = $('#cf-root');
+
+const toggle = $('.nav-toggle'), nav = $('.site-header .nav');
+toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(nav.classList.toggle('nav-open'))));
+
+const sid = new URLSearchParams(location.search).get('session_id');
+
+function clearBasket() {
+  try {
+    const s = JSON.parse(localStorage.getItem('ob-catering-v1') || '{}');
+    s.cart = []; s.checkout = { key: null, ref: null };
+    if (s.fulfilment) { s.fulfilment.date = null; s.fulfilment.slot = null; }
+    localStorage.setItem('ob-catering-v1', JSON.stringify(s));
+  } catch {}
+}
+
+function render(o) {
+  const del = o.mode === 'delivery';
+  const where = del ? [o.address?.line1, o.address?.line2, o.address?.suburb, o.address?.city, o.address?.postcode].filter(Boolean).join(', ') : `${o.location?.storeName}, ${o.location?.pickupPoint || o.location?.address}`;
+  root.innerHTML = `<div class="cf-grid"><div>
+    <p class="cf-ref">Order ${esc(o.ref)}</p>
+    <h1>You're all set, ${esc(o.customer.name.split(' ')[0])}.</h1>
+    <p class="section-lead">Thanks for ordering with Oat Bros. We've emailed a confirmation and receipt to <strong>${esc(o.customer.email)}</strong>.</p>
+    <div class="cf-block"><h2>${del ? 'Delivery' : 'Collection'}</h2>${esc(fmtDate(o.date))}, ${fmtTime(o.slotStart)}–${fmtTime(o.slotEnd)}<br>${esc(where)}
+      ${o.instructions ? `<br><span>Instructions: ${esc(o.instructions)}</span>` : ''}${o.dietaryNotes ? `<br><span>Dietary notes: ${esc(o.dietaryNotes)}</span>` : ''}</div>
+    <div class="cf-block"><h2>Need to change something?</h2>Email <a href="mailto:hello@oatbros.com?subject=${encodeURIComponent('Catering order ' + o.ref)}" style="text-decoration:underline">hello@oatbros.com</a> with your order reference at least 24 hours before your ${del ? 'delivery' : 'collection'} time.</div>
+    <div class="cf-actions"><a class="btn btn-solid" href="catering.html">Back to catering</a><button class="btn" type="button" onclick="print()">Print</button></div>
+  </div>
+  <aside class="cb-summary"><h3>Order summary</h3>
+    ${o.lines.map((l) => `<div class="cb-sum-line"><span>${l.qty} × ${esc(l.name)}${l.options.length ? `<small>${esc(l.options.join(', '))}</small>` : ''}${l.note ? `<small>Note: ${esc(l.note)}</small>` : ''}</span><span>${money(l.lineCents)}</span></div>`).join('')}
+    <table class="cb-totals" style="margin-top:10px"><tr><td>Subtotal</td><td>${money(o.subtotalCents)}</td></tr>
+    ${del ? `<tr><td>Delivery</td><td>${o.deliveryCents ? money(o.deliveryCents) : 'Free'}</td></tr>` : ''}
+    <tr class="cb-total"><td>Total paid (NZD)</td><td>${money(o.totalCents)}</td></tr><tr class="cb-gst"><td>Includes GST</td><td>${money(o.gstCents)}</td></tr></table>
+  </aside></div>`;
+  document.title = `Order ${o.ref} confirmed — Oat Bros Catering`;
+}
+
+function problem(title, text) {
+  root.innerHTML = `<h1 style="color:var(--blue)">${esc(title)}</h1><p class="section-lead">${text}</p><p><a class="btn btn-solid" href="catering.html">Back to catering</a></p>`;
+}
+
+async function run() {
+  if (!sid) return problem('We couldn’t find that order.', 'If you’ve paid, check your email for a confirmation, or contact <a href="mailto:hello@oatbros.com">hello@oatbros.com</a>.');
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const r = await fetch(`/api/catering?action=order&session_id=${encodeURIComponent(sid)}`);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.message);
+      const o = d.order;
+      if (['paid', 'confirmed', 'preparing', 'ready', 'delivered', 'completed'].includes(o.status)) { clearBasket(); return render(o); }
+      if (['abandoned', 'payment_failed', 'cancelled'].includes(o.status)) return problem('This payment didn’t go through.', 'No charge has been confirmed for this order. Your basket is still saved. <a href="catering.html" style="text-decoration:underline">Return to catering</a> to try again.');
+    } catch (e) { if (attempt === 5) return problem('We’re still confirming your payment.', 'This is taking longer than usual. If you were charged, you’ll receive a confirmation email shortly. Questions? <a href="mailto:hello@oatbros.com">hello@oatbros.com</a>.'); }
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+  }
+  problem('We’re still confirming your payment.', 'You’ll receive a confirmation email as soon as it clears. Questions? <a href="mailto:hello@oatbros.com">hello@oatbros.com</a>.');
+}
+run();
+</script>
+</body>
+</html>

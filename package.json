@@ -1,0 +1,11 @@
+{
+  "name": "oat-bros-site",
+  "private": true,
+  "description": "Oat Bros website. Static pages + Vercel functions in /api.",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

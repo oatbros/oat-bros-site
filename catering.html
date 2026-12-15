@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NZ">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,10 +8,15 @@
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0a38ed">
-<meta name="description" content="Breakfast catering from Oat Bros — hot oat bowls for offices, gyms, studios, and cafes.">
+<meta name="description" content="Breakfast catering from Oat Bros — order hot porridge, overnight oats and catering bundles online for delivery or collection in Auckland and Hamilton.">
+<link rel="canonical" href="https://www.oatbros.com/catering.html">
+<meta property="og:title" content="Oat Bros Catering — oats for the whole crew">
+<meta property="og:description" content="Office breakfasts, team meetings, events or post-run refuels. Order online for delivery or collection.">
+<meta property="og:image" content="https://www.oatbros.com/oat-bros-catering-bowls.jpg">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="catering.css">
 </head>
-<body>
+<body class="catering-page">
 
 <header class="site-header">
   <div class="wrap">
@@ -31,59 +36,131 @@
   </div>
 </header>
 
-<section class="section-tight">
-  <div class="wrap">
-    <div class="inset-row img-left">
-      <div class="inset-photo"><img src="/oat-bros-catering-bowls.jpg" alt="Rows of Oat Bros catering bowls, ready to serve"></div>
-      <div>
-        <h2 class="section-title">Want oats delivered to your office/gym/studio/cafe? Let's talk!</h2>
+<main id="main">
+  <div class="cb-banner" id="cb-banner" hidden>Online catering is in test mode. Prices, pack sizes and delivery rules are placeholders, and no real payments are taken.</div>
+  <div class="cb-notice" id="cb-notice" role="status" hidden></div>
 
-        <form id="cateringForm" action="https://api.web3forms.com/submit" method="POST">
-          <input type="hidden" name="access_key" value="4616c193-f815-4831-a058-849a3627480d">
-          <input type="hidden" name="subject" value="New catering enquiry — Oat Bros website">
-          <input type="hidden" name="from_name" value="Oat Bros Website">
-          <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
-          <div class="grid-2">
-            <div class="form-field">
-              <label for="name">Name</label>
-              <input type="text" id="name" name="name" required>
-            </div>
-            <div class="form-field">
-              <label for="company">Company / Organiser</label>
-              <input type="text" id="company" name="company">
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="form-field">
-              <label for="email">Email</label>
-              <input type="email" id="email" name="email" required>
-            </div>
-            <div class="form-field">
-              <label for="phone">Phone</label>
-              <input type="tel" id="phone" name="phone">
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="form-field">
-              <label for="date">Event Date</label>
-              <input type="date" id="date" name="date">
-            </div>
-            <div class="form-field">
-              <label for="headcount">Headcount</label>
-              <input type="number" id="headcount" name="headcount" min="1">
-            </div>
-          </div>
-          <div class="form-field">
-            <label for="details">Tell us about your event</label>
-            <textarea id="details" name="details" placeholder="Location, timing, dietary needs..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-solid" style="width:100%; justify-content:center;">Send Enquiry</button>
-          <p class="form-note" id="cateringFormNote">Sent straight to the Oat Bros team — we'll get back to you with pricing.</p>
-        </form>
+  <section class="cb-intro" aria-labelledby="cb-title">
+    <div class="wrap">
+      <div class="cb-intro-text">
+        <h1 id="cb-title">Oats for the whole crew.</h1>
+        <p>Office breakfasts, team meetings, events or post-run refuels. Get your favourite Oat Bros bowls delivered straight to you.</p>
+      </div>
+      <div class="cb-config" role="group" aria-label="Your order details">
+        <button type="button" class="cb-config-item" data-open="location"><span class="cb-config-label">Location</span><span class="cb-config-value" id="cfg-location">Choose</span></button>
+        <button type="button" class="cb-config-item" data-open="mode"><span class="cb-config-label">Method</span><span class="cb-config-value" id="cfg-mode">Delivery</span></button>
+        <button type="button" class="cb-config-item cb-config-wide" data-open="address"><span class="cb-config-label" id="cfg-address-label">Deliver to</span><span class="cb-config-value" id="cfg-address">Add address</span></button>
+        <button type="button" class="cb-config-item" data-open="date"><span class="cb-config-label">Date</span><span class="cb-config-value" id="cfg-date">Choose date</span></button>
+        <button type="button" class="cb-config-item" data-open="time"><span class="cb-config-label">Time</span><span class="cb-config-value" id="cfg-time">Choose time</span></button>
       </div>
     </div>
+  </section>
+
+  <div class="wrap cb-layout" id="cb-shop">
+    <nav class="cb-nav" aria-label="Menu categories"><ul id="cb-nav-list"></ul></nav>
+
+    <div class="cb-catalogue" id="cb-catalogue" aria-live="polite">
+      <div class="cb-loading" id="cb-loading">
+        <div class="cb-skel cb-skel-h"></div>
+        <div class="cb-grid"><div class="cb-skel cb-skel-card"></div><div class="cb-skel cb-skel-card"></div><div class="cb-skel cb-skel-card"></div><div class="cb-skel cb-skel-card"></div></div>
+      </div>
+    </div>
+
+    <aside class="cb-basket" id="cb-basket" aria-labelledby="cb-basket-title">
+      <div class="cb-basket-inner">
+        <div class="cb-basket-head">
+          <h2 id="cb-basket-title">Your order</h2>
+          <button type="button" class="cb-icon-btn cb-basket-close" id="cb-basket-close" aria-label="Close basket">Close</button>
+        </div>
+        <div class="cb-basket-fulfil" id="cb-basket-fulfil"></div>
+        <div class="cb-basket-body" id="cb-basket-body"></div>
+        <div class="cb-basket-foot" id="cb-basket-foot"></div>
+      </div>
+    </aside>
   </div>
-</section>
+
+  <!-- Checkout (shown in place of the menu) -->
+  <section class="cb-checkout" id="cb-checkout" hidden aria-labelledby="cb-checkout-title">
+    <div class="wrap">
+      <button type="button" class="link-arrow cb-back" id="cb-back">← Back to menu</button>
+      <h2 class="section-title" id="cb-checkout-title" tabindex="-1">Checkout</h2>
+      <div class="cb-checkout-grid">
+        <form id="cb-checkout-form" novalidate>
+          <div class="cb-form-error" id="cb-checkout-error" role="alert" hidden></div>
+
+          <fieldset class="cb-fieldset">
+            <legend>Your details</legend>
+            <div class="grid-2">
+              <div class="form-field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" required></div>
+              <div class="form-field"><label for="co-company">Company / organisation <span class="cb-opt">(optional)</span></label><input id="co-company" name="company" autocomplete="organization"></div>
+              <div class="form-field"><label for="co-email">Email</label><input id="co-email" name="email" type="email" autocomplete="email" required></div>
+              <div class="form-field"><label for="co-phone">Phone</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" required></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="cb-fieldset">
+            <legend>Billing</legend>
+            <div class="grid-2">
+              <div class="form-field"><label for="co-billing">Invoice / receipt name <span class="cb-opt">(optional)</span></label><input id="co-billing" name="billingName" placeholder="If different from above"></div>
+              <div class="form-field"><label for="co-po">PO number <span class="cb-opt">(optional)</span></label><input id="co-po" name="poNumber"></div>
+            </div>
+            <p class="form-note">You'll enter card and billing address details on Stripe's secure payment page. A GST receipt is emailed to you.</p>
+          </fieldset>
+
+          <fieldset class="cb-fieldset">
+            <legend id="co-fulfil-legend">Delivery</legend>
+            <div class="cb-fulfil-summary" id="co-fulfil-summary"></div>
+            <div class="form-field" id="co-instructions-field"><label for="co-instructions">Delivery instructions <span class="cb-opt">(optional)</span></label><textarea id="co-instructions" name="instructions" rows="2" placeholder="Level, reception, parking, who to ask for…"></textarea></div>
+            <div class="form-field"><label for="co-dietary">Dietary requirements or notes <span class="cb-opt">(optional)</span></label><textarea id="co-dietary" name="dietaryNotes" rows="2" placeholder="E.g. 3 × gluten free, 1 × nut allergy"></textarea></div>
+          </fieldset>
+
+          <label class="cb-check"><input type="checkbox" id="co-terms" required> <span>I confirm the order details are correct and agree to the <a href="#cb-terms" id="cb-terms-link">catering terms</a>.</span></label>
+          <div class="cb-terms" id="cb-terms" hidden>
+            <p><strong>Catering terms (placeholder, to be confirmed by Oat Bros).</strong> Orders must be placed by the cut-off shown. Changes or cancellations need at least 24 hours' notice before your delivery or collection time; email hello@oatbros.com with your order reference. Someone needs to be available to receive deliveries in the chosen window. Allergen information is provided in good faith; our kitchen handles nuts, gluten, dairy and egg.</p>
+          </div>
+
+          <button type="submit" class="btn btn-solid cb-pay" id="cb-pay">Pay securely</button>
+          <p class="form-note">Payments are processed by Stripe. Oat Bros never sees your card details.</p>
+        </form>
+
+        <aside class="cb-summary" aria-labelledby="cb-summary-title">
+          <h3 id="cb-summary-title">Order summary</h3>
+          <div id="cb-summary-body"><div class="cb-skel cb-skel-line"></div><div class="cb-skel cb-skel-line"></div></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="cb-enquiry" id="enquiry" aria-labelledby="cb-enquiry-title">
+    <div class="wrap">
+      <div class="inset-row img-left">
+        <div class="inset-photo"><img src="/oat-bros-catering-bowls.jpg" alt="Rows of Oat Bros porridge cups ready for a catering order" loading="lazy" width="800" height="1000"></div>
+        <div>
+          <h2 class="section-title" id="cb-enquiry-title">Planning something bigger?</h2>
+          <p class="section-lead">For large events, custom menus or recurring corporate catering, get in touch with our team.</p>
+          <!-- Existing enquiry form: same Web3Forms endpoint, key and fields. -->
+          <form id="cb-enquiry-form" action="https://api.web3forms.com/submit" method="POST">
+            <input type="hidden" name="access_key" value="4616c193-f815-4831-a058-849a3627480d">
+            <input type="hidden" name="subject" value="New catering enquiry — Oat Bros website">
+            <input type="hidden" name="from_name" value="Oat Bros Website">
+            <input type="checkbox" name="botcheck" class="cb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="grid-2">
+              <div class="form-field"><label for="enq-name">Name</label><input id="enq-name" name="name" type="text" required autocomplete="name"></div>
+              <div class="form-field"><label for="enq-company">Company / organiser</label><input id="enq-company" name="company" type="text" autocomplete="organization"></div>
+              <div class="form-field"><label for="enq-email">Email</label><input id="enq-email" name="email" type="email" required autocomplete="email"></div>
+              <div class="form-field"><label for="enq-phone">Phone</label><input id="enq-phone" name="phone" type="tel" autocomplete="tel"></div>
+              <div class="form-field"><label for="enq-date">Event date</label><input id="enq-date" name="date" type="date"></div>
+              <div class="form-field"><label for="enq-headcount">Headcount</label><input id="enq-headcount" name="headcount" type="number" min="1" inputmode="numeric"></div>
+            </div>
+            <div class="form-field"><label for="enq-details">Tell us about your event</label><textarea id="enq-details" name="details" placeholder="Location, timing, dietary needs..."></textarea></div>
+            <button type="submit" class="btn btn-solid">Send Enquiry</button>
+            <p class="form-note" id="cb-enquiry-status" role="status">Sent straight to the Oat Bros team — we'll get back to you with pricing.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
 <footer class="site-footer">
   <div class="wrap">
@@ -116,56 +193,50 @@
   </div>
 </footer>
 
-<script>
-  var navToggle = document.querySelector('.nav-toggle');
-  var siteNav = document.querySelector('.nav');
-  if (navToggle && siteNav) {
-    navToggle.addEventListener('click', function () {
-      var open = siteNav.classList.toggle('nav-open');
-      navToggle.setAttribute('aria-expanded', open);
-    });
-    siteNav.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        siteNav.classList.remove('nav-open');
-        navToggle.setAttribute('aria-expanded', 'false');
-      });
-    });
-  }
+<!-- Mobile basket bar -->
+<button type="button" class="cb-mobile-bar" id="cb-mobile-bar" hidden aria-controls="cb-basket">
+  <span class="cb-mobile-count" id="cb-mobile-count">0</span>
+  <span>View basket</span>
+  <span id="cb-mobile-total">$0.00</span>
+</button>
+<div class="cb-scrim" id="cb-scrim" hidden></div>
 
-  var cateringForm = document.getElementById('cateringForm');
-  var cateringNote = document.getElementById('cateringFormNote');
-  if (cateringForm) {
-    cateringForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var btn = cateringForm.querySelector('button[type="submit"]');
-      var originalLabel = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-      fetch(cateringForm.action, {
-        method: 'POST',
-        body: new FormData(cateringForm),
-        headers: { 'Accept': 'application/json' }
-      })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          if (data.success) {
-            cateringForm.reset();
-            btn.textContent = 'Sent!';
-            cateringNote.textContent = "Thanks — we've got your enquiry and will be in touch shortly.";
-          } else {
-            btn.disabled = false;
-            btn.textContent = originalLabel;
-            cateringNote.textContent = 'Something went wrong sending that — mind trying again?';
-          }
-        })
-        .catch(function () {
-          btn.disabled = false;
-          btn.textContent = originalLabel;
-          cateringNote.textContent = 'Something went wrong sending that — mind trying again?';
-        });
-    });
-  }
-</script>
+<!-- Product detail -->
+<dialog class="cb-dialog cb-product" id="cb-product" aria-labelledby="cb-p-name">
+  <form method="dialog" class="cb-product-form" id="cb-product-form"></form>
+</dialog>
 
+<!-- Fulfilment settings -->
+<dialog class="cb-dialog cb-fulfil" id="cb-fulfil" aria-labelledby="cb-f-title">
+  <form class="cb-fulfil-form" id="cb-fulfil-form" novalidate>
+    <div class="cb-dialog-head">
+      <h2 id="cb-f-title">Delivery or collection</h2>
+      <button type="button" class="cb-icon-btn" data-close aria-label="Close">Close</button>
+    </div>
+    <div class="cb-dialog-body">
+      <fieldset class="cb-fieldset" id="f-location-set"><legend>Location</legend><div class="cb-choice-row" id="f-locations"></div></fieldset>
+      <fieldset class="cb-fieldset" id="f-mode-set"><legend>Method</legend><div class="cb-choice-row" id="f-modes"></div></fieldset>
+      <fieldset class="cb-fieldset" id="f-address-set"><legend>Delivery address</legend>
+        <div class="form-field"><label for="f-line1">Street address</label><input id="f-line1" autocomplete="address-line1"></div>
+        <div class="form-field"><label for="f-line2">Building, level or unit <span class="cb-opt">(optional)</span></label><input id="f-line2" autocomplete="address-line2"></div>
+        <div class="grid-3">
+          <div class="form-field"><label for="f-suburb">Suburb</label><input id="f-suburb" autocomplete="address-level3"></div>
+          <div class="form-field"><label for="f-city">City</label><input id="f-city" autocomplete="address-level2"></div>
+          <div class="form-field"><label for="f-postcode">Postcode</label><input id="f-postcode" inputmode="numeric" maxlength="4" autocomplete="postal-code"></div>
+        </div>
+        <p class="cb-zone-msg" id="f-zone-msg" aria-live="polite"></p>
+      </fieldset>
+      <div class="cb-collect-info" id="f-collect-info" hidden></div>
+      <fieldset class="cb-fieldset" id="f-date-set"><legend>Date</legend><div class="cb-cal" id="f-calendar"></div><p class="form-note" id="f-rules-note"></p></fieldset>
+      <fieldset class="cb-fieldset" id="f-time-set"><legend>Time</legend><div class="cb-slots" id="f-slots"><p class="form-note">Choose a date first.</p></div></fieldset>
+      <p class="cb-form-error" id="f-error" role="alert" hidden></p>
+    </div>
+    <div class="cb-dialog-foot"><button type="submit" class="btn btn-solid cb-wide">Save details</button></div>
+  </form>
+</dialog>
+
+<div class="cb-toast" id="cb-toast" role="status" aria-live="polite" hidden></div>
+
+<script src="catering.js" type="module"></script>
 </body>
 </html>
